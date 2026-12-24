@@ -35,11 +35,15 @@ Show them the plan in plain English and change it until they're happy.
 
 ## 3. Set up the page
 
-Make a new folder, such as `meal-timeline`, somewhere the user is happy with. Don't overwrite an existing one. Download these three files into it from the same web address as this file:
+Make a new folder, such as `meal-timeline`, somewhere the user is happy with. Don't overwrite an existing one. From inside it, download the three files the page needs:
 
-- `index.html`
-- `render-svg.js`
-- `plan.js`
+```
+curl -fO https://ear1grey.github.io/meal-timeline/index.html
+curl -fO https://ear1grey.github.io/meal-timeline/render-svg.js
+curl -fO https://ear1grey.github.io/meal-timeline/plan.js
+```
+
+That's all you need. Don't clone the repository, and don't ask the user to install or download anything themselves. Save the files exactly as they are served, not from a summary of the page.
 
 Use them as they are. Don't rewrite them unless the user asks for a change to the page itself.
 
@@ -73,7 +77,7 @@ Save the plan in the same folder as `plan.json`, in this format:
 - For a job on the day before, add `"dayBefore": true` to the step. Tell the user separately about anything earlier than 23 hours before eating.
 - Don't add a step for eating. The page adds that.
 
-There's a full example in `example.json`, at the same web address as this file.
+There's a full example at https://ear1grey.github.io/meal-timeline/example.json.
 
 ## 5. Show it
 
