@@ -132,8 +132,7 @@
 
     // Only options changed in the settings are remembered
     const defaults = {
-      remPerMinute: 0.8, textScale: 1, skipBlank: true, hideDone: false,
-      clock24: !new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12,
+      remPerMinute: 0.05, textScale: 2, skipBlank: true, hideDone: false, clock24: true,
     };
     let saved = {};
     try {
