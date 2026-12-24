@@ -1,6 +1,6 @@
 # Meal Timeline
 
-Braindump a meal to the AI on your laptop and get a timeline to cook by. Open the published page to see an example and copy the prompt.
+The AI on your laptop asks about your meal and builds a timeline to cook by. Open the published page to see an example and copy the prompt.
 
 - `index.html`: the page. Shows `plan.json` if there is one, and checks it for edits every 3 seconds. Otherwise it shows the example and the prompt. Ticks and options are kept in `localStorage` under `meal-timeline-*`.
 - `prompt.txt`: the short prompt people copy. `{URL}` becomes the address the page is published at.
