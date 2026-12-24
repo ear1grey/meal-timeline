@@ -11,39 +11,41 @@
     body { margin: 0; font-family: system-ui, sans-serif; background: #EFECE6; color: #222; }
     /* --ui follows the text size, so the controls grow and shrink with the timeline */
     #bar, #settings, #nowBtn { zoom: var(--ui, 1); }
-    #bar { position: relative; z-index: 11; display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 1rem; background: #1B4332; }
+    #bar { position: relative; z-index: 11; display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 1rem; }
     #bar button {
-      width: min(10rem, 50% - 0.375rem); padding: 0.625rem 0.25rem; border: none; border-radius: 0.375rem;
+      position: relative; width: min(10rem, 50% - 0.375rem); padding: 0.625rem 0.25rem; border: none; border-radius: 0.375rem;
       font: 700 0.875rem/1.2 system-ui, sans-serif; cursor: pointer;
     }
-    #bar #settingsBtn { background: #C89B3C; color: #1B1B1B; }
-    #bar #makeBtn { background: #9B2226; color: #FFFFFF; }
-    #bar button[aria-expanded="true"] { box-shadow: 0 0 0 0.1875rem #FAF6EE; } /* its panel is open */
+    /* Each button and the panel it opens share a colour */
+    #settingsBtn, #settings { background: #C89B3C; color: #1B1B1B; }
+    #makeBtn, #make { background: #9B2226; color: #FFFFFF; }
+    /* An open button joins on to its panel, like a tab */
+    #bar button[aria-expanded="true"] { border-radius: 0.375rem 0.375rem 0 0; }
+    #bar button[aria-expanded="true"]::after { content: ""; position: absolute; top: calc(100% - 0.125rem); left: 0; width: 100%; height: 0.8125rem; background: inherit; }
     #problem { margin: 0; padding: 0.75rem 1.5rem; background: #9B2226; color: #FFFFFF; font-weight: 700; }
-    #make { background: #FAF6EE; border-bottom: 0.0625rem solid #D8CEBC; }
     #make:not([hidden]) ~ #nowBtn { display: none; } /* it would cover the instructions */
     #makeBody { max-width: 46rem; padding: 1rem 1.5rem 1.5rem; line-height: 1.5; }
-    #makeBody h1 { margin: 0.5rem 0; font: 700 1.75rem/1.2 Georgia, "Times New Roman", serif; color: #1B4332; }
-    #makeBody h2 { margin: 1.5rem 0 0.25rem; font-size: 1.0625rem; color: #1B4332; }
+    #makeBody h1 { margin: 0.5rem 0; font: 700 1.75rem/1.2 Georgia, "Times New Roman", serif; }
+    #makeBody h2 { margin: 1.5rem 0 0.25rem; font-size: 1.0625rem; }
     #makeBody p { margin: 0.25rem 0 0.75rem; }
     #makeBody button {
-      margin: 0 0.5rem 0.5rem 0; padding: 0.75rem 1.125rem; border: 0.0625rem solid #1B4332; border-radius: 0.375rem;
-      background: transparent; color: #1B4332; font: 700 1rem/1 system-ui, sans-serif; cursor: pointer;
+      margin: 0 0.5rem 0.5rem 0; padding: 0.75rem 1.125rem; border: none; border-radius: 0.375rem;
+      background: #FAF6EE; color: #9B2226; font: 700 1rem/1 system-ui, sans-serif; cursor: pointer;
     }
-    #makeBody button.main { background: #1B4332; color: #FFFFFF; }
-    #prompt { padding: 1rem; border-radius: 0.375rem; background: #FFFFFF; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #makeBody a { color: inherit; }
+    #prompt { padding: 1rem; border-radius: 0.375rem; background: #FFFFFF; color: #222; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
     #message { min-height: 1.5rem; }
-    #makeBody .small { font-size: 0.875rem; color: #4A4E4D; }
+    #makeBody .small { font-size: 0.875rem; }
     #nowBtn {
       position: fixed; top: 50%; left: 0; z-index: 10; transform: translateY(-50%);
       writing-mode: vertical-rl; padding: 1rem 0.5rem; border: none; border-radius: 0 0.5rem 0.5rem 0;
       background: #1D6FE0; color: #FFFFFF; font-size: 0.875rem; font-weight: 700; line-height: 1;
       cursor: pointer; box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.25);
     }
-    #settings { position: relative; z-index: 11; background: #1B4332; color: #FAF6EE; } /* in front of Go to now */
+    #settings { position: relative; z-index: 11; accent-color: #1B4332; } /* in front of Go to now */
     #controls {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-      gap: 1.125rem 2rem; align-items: center; padding: 0.375rem 1.5rem 1.25rem;
+      gap: 1.125rem 2rem; align-items: center; padding: 1rem 1.5rem 1.25rem;
     }
     #controls label { font-size: 0.875rem; }
     #controls input[type="time"], #controls input[type="range"] { display: block; width: 100%; box-sizing: border-box; margin: 0.375rem 0 0; }
@@ -51,11 +53,11 @@
     #controls button { width: 100%; padding: 0.5625rem; border: none; border-radius: 0.375rem; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
     /* Fills with red while held; the script clears the ticks when the fill completes */
     #clearBtn {
-      background: linear-gradient(#E5383B, #E5383B) left / 0% 100% no-repeat #C89B3C; color: #1B1B1B;
+      background: linear-gradient(#E5383B, #E5383B) left / 0% 100% no-repeat #1B4332; color: #FFFFFF;
       touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     }
     #clearBtn.holding { background-size: 100% 100%; transition: background-size 5s linear; }
-    #controls #resetBtn { border: 0.0625rem solid #FAF6EE; background: transparent; color: #FAF6EE; }
+    #controls #resetBtn { border: 0.0625rem solid #1B1B1B; background: transparent; color: #1B1B1B; }
     #canvas { display: flex; justify-content: center; padding: 1.5rem; }
     #canvas svg { max-width: 100%; height: auto; box-shadow: 0 0.5rem 1.75rem rgba(0,0,0,0.12); }
     #ruler { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
@@ -94,7 +96,7 @@
       <h2>Give your AI this prompt</h2>
       <p>It starts by asking you questions. Have any recipes handy, as links, photos or text. It can help with dishes you don't have a recipe for.</p>
       <pre id="prompt"></pre>
-      <button id="copyPrompt" class="main">Copy prompt</button>
+      <button id="copyPrompt">Copy prompt</button>
       <p id="message" role="status"></p>
       <p class="small">The prompt sends your AI to <a href="instructions.md">these instructions</a>. Your page runs on your own computer, and nothing about your meal is sent to this site.</p>
       <p class="small">AI gets cooking times wrong sometimes. Check them against your recipes, and always check meat, poultry and fish are cooked through before you serve them.</p>
