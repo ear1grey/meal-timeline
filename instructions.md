@@ -9,6 +9,7 @@ If you can't write files or run a local server, tell the user that and stop.
 Start from the user's braindump. Ask for one if they haven't given it. Then ask questions, a few at a time, until you know:
 
 - when they're eating, and how many people
+- what pace they want: chilled, squished or somewhere in between (see below)
 - any allergies or dietary needs
 - the weight of any meat, and whether it's frozen
 - how many ovens, shelves and hob rings they have, and whether the ovens are fan
@@ -25,11 +26,23 @@ Open the recipe links they give you. If one won't open, ask them to paste the te
 - Include defrosting, prep, preheating, resting, making gravy or sauces, warming plates and dishing up.
 - One job per step. Never put two dishes in the same step. Steps can share a time, and the page shows them side by side.
 - Check everything fits: oven shelves, oven temperatures and hob rings. If two dishes clash, say so and suggest a fix.
-- Don't give the cook too much to do at once, especially in the last half hour.
+- Don't give the cook more than they can do at once, especially in the last half hour.
 - Put quantities, oven temperatures, shelves and cooking times in the steps, so they don't need the recipe open.
 - Give temperatures for their type of oven.
 - Keep food for special diets away from anything that person can't eat, and say so in the step.
 - For meat, poultry and fish, add a step to check it's cooked through before resting or serving, and say how. Don't rely on time alone. Say so if a cooking time they gave you looks too short.
+
+### Set the pace
+
+This timeline was first made for a slow, unhurried day of cooking, so chilled is the default. Ask which they'd like:
+
+- **Chilled:** start early and spread the prep out. Do anything that keeps well hours ahead, or the day before. Aim for one job at a time, with 10 to 15 minutes spare around the important ones. Leave proper gaps and show them as steps, such as "Nothing to do until 15:15. Sit down with a drink." Give these their own track, such as "Breaks".
+- **Squished:** start as late as is sensible and finish in the shortest time. Overlap jobs, prep one dish while another cooks, and share oven time. Tell them when they'll be busiest, and which step will hurt most if it runs late.
+- **In between:** prep ahead where it's easy, with a short gap or two and a few minutes spare before serving.
+
+If several people are cooking, ask who's doing what, and share the jobs out to suit the pace.
+
+Pace changes when the work happens. It never shortens cooking, defrosting or resting times, and food prepared ahead still has to be kept cold or hot safely. If there isn't time for the pace they want, say so and offer the closest plan that works.
 
 Show them the plan in plain English and change it until they're happy.
 
@@ -100,4 +113,4 @@ Tell the user:
 
 They will change things as they go. Edit `plan.json` and the open page updates by itself within a few seconds. Keep the wording of unchanged steps exactly the same, because ticks are matched to the wording.
 
-When a time changes, check the oven, the hob and the steps around it still work. If something is due in the next few minutes, tell them that first.
+Keep to the pace they chose. When a time changes, check the oven, the hob and the steps around it still work. If something is due in the next few minutes, tell them that first.
