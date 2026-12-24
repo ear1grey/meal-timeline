@@ -1,0 +1,5 @@
+Help me cook a big meal by building me a timeline I can follow on my laptop.
+
+Read {URL}instructions.md and follow it. It explains what to ask me, which files to download and how to show me the finished page.
+
+Here's my braindump of what I'm cooking, with links to any recipes:

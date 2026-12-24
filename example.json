@@ -1,0 +1,38 @@
+{
+  "title": "Sunday Roast",
+  "subtitle": "Roast chicken for four, with a veggie tart",
+  "eatTime": "14:00",
+  "tracks": [
+    { "id": "chicken", "label": "Chicken & Gravy" },
+    { "id": "potatoes", "label": "Roast Potatoes" },
+    { "id": "tart", "label": "Veggie Tart" },
+    { "id": "veg", "label": "Veg & Serving" }
+  ],
+  "bars": [
+    { "label": "Chicken roasting", "start": "12:00", "end": "13:20", "track": "chicken" },
+    { "label": "Chicken resting", "start": "13:20", "end": "13:50", "track": "chicken" }
+  ],
+  "steps": [
+    { "time": "11:15", "track": "chicken", "text": "Take the chicken out of the fridge." },
+    { "time": "11:15", "track": "tart", "text": "Take the puff pastry out of the fridge." },
+    { "time": "11:30", "track": "potatoes", "text": "Peel the potatoes and cut into large, even chunks. Leave in cold water." },
+    { "time": "11:40", "track": "chicken", "text": "Preheat the main oven to 180°C fan. Butter and season the chicken." },
+    { "time": "12:00", "track": "chicken", "text": "Chicken into the main oven, middle shelf." },
+    { "time": "12:10", "track": "veg", "text": "Peel and slice the carrots. Trim the green beans." },
+    { "time": "12:30", "track": "potatoes", "text": "Boil the potatoes in salted water for 8 mins, until the edges soften." },
+    { "time": "12:40", "track": "potatoes", "text": "Drain the potatoes, shake to rough up the edges, and leave to steam dry." },
+    { "time": "12:40", "track": "tart", "text": "Roll out the pastry. Top with tomatoes, onion and goat's cheese, then chill." },
+    { "time": "12:50", "track": "potatoes", "text": "Heat a tin of vegetable oil in the second oven at 200°C fan." },
+    { "time": "13:00", "track": "potatoes", "text": "Potatoes into the hot oil and back into the second oven for 50 mins." },
+    { "time": "13:20", "track": "chicken", "text": "Check the thickest part of the thigh is at least 75°C and the juices run clear. If not, give it 10 more minutes and check again. Then rest it under foil." },
+    { "time": "13:22", "track": "tart", "text": "Tart into the main oven at 180°C fan for 25 mins, on a clean tray." },
+    { "time": "13:25", "track": "potatoes", "text": "Turn the potatoes." },
+    { "time": "13:35", "track": "chicken", "text": "Make the gravy with the roasting juices, flour and chicken stock." },
+    { "time": "13:40", "track": "veg", "text": "Put the carrots on to boil for 12 mins." },
+    { "time": "13:47", "track": "tart", "text": "Take the tart out and slice it with a clean knife." },
+    { "time": "13:47", "track": "veg", "text": "Add the green beans to the carrots for the last 5 mins." },
+    { "time": "13:50", "track": "chicken", "text": "Carve the chicken." },
+    { "time": "13:50", "track": "potatoes", "text": "Take the potatoes out and sprinkle with salt." },
+    { "time": "13:55", "track": "veg", "text": "Drain the veg and dish up." }
+  ]
+}

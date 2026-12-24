@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meal Timeline: plan a big meal, step by step</title>
+  <meta name="description" content="Braindump your meal to the AI on your laptop and get a timeline that tells you what to do next." />
+  <meta property="og:title" content="Meal Timeline" />
+  <meta property="og:description" content="Braindump your meal to the AI on your laptop and get a timeline that tells you what to do next." />
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #EFECE6; color: #222; }
+    /* --ui follows the text size, so the controls grow and shrink with the timeline */
+    #settings, #nowBtn { zoom: var(--ui, 1); }
+    #problem { margin: 0; padding: 0.75rem 1.5rem; background: #9B2226; color: #FFFFFF; font-weight: 700; }
+    #make { background: #FAF6EE; border-bottom: 0.0625rem solid #D8CEBC; }
+    #make[open]:not([hidden]) ~ #nowBtn { display: none; } /* it would cover the instructions */
+    #make > summary { padding: 0.75rem 1.5rem; font-weight: 700; cursor: pointer; }
+    #makeBody { max-width: 46rem; padding: 0 1.5rem 1.5rem; line-height: 1.5; }
+    #makeBody h1 { margin: 0.5rem 0; font: 700 1.75rem/1.2 Georgia, "Times New Roman", serif; color: #1B4332; }
+    #makeBody h2 { margin: 1.5rem 0 0.25rem; font-size: 1.0625rem; color: #1B4332; }
+    #makeBody p { margin: 0.25rem 0 0.75rem; }
+    #makeBody button {
+      margin: 0 0.5rem 0.5rem 0; padding: 0.75rem 1.125rem; border: 0.0625rem solid #1B4332; border-radius: 0.375rem;
+      background: transparent; color: #1B4332; font: 700 1rem/1 system-ui, sans-serif; cursor: pointer;
+    }
+    #makeBody button.main { background: #1B4332; color: #FFFFFF; }
+    #prompt { padding: 1rem; border-radius: 0.375rem; background: #FFFFFF; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #message { min-height: 1.5rem; }
+    #makeBody .small { font-size: 0.875rem; color: #4A4E4D; }
+    #nowBtn {
+      position: fixed; top: 50%; left: 0; z-index: 10; transform: translateY(-50%);
+      writing-mode: vertical-rl; padding: 1rem 0.5rem; border: none; border-radius: 0 0.5rem 0.5rem 0;
+      background: #1D6FE0; color: #FFFFFF; font-size: 0.875rem; font-weight: 700; line-height: 1;
+      cursor: pointer; box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.25);
+    }
+    #settings { position: relative; z-index: 11; background: #1B4332; color: #FAF6EE; } /* in front of Go to now */
+    #settings summary { padding: 0.75rem 1.5rem; font-weight: 700; cursor: pointer; }
+    #controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+      gap: 1.125rem 2rem; align-items: center; padding: 0.375rem 1.5rem 1.25rem;
+    }
+    #controls label { font-size: 0.875rem; }
+    #controls input[type="time"], #controls input[type="range"] { display: block; width: 100%; box-sizing: border-box; margin: 0.375rem 0 0; }
+    #controls input[type="time"] { padding: 0.375rem 0.625rem; border: none; border-radius: 0.375rem; font-size: 0.875rem; }
+    #controls button { width: 100%; padding: 0.5625rem; border: none; border-radius: 0.375rem; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+    /* Fills with red while held; the script clears the ticks when the fill completes */
+    #clearBtn {
+      background: linear-gradient(#E5383B, #E5383B) left / 0% 100% no-repeat #C89B3C; color: #1B1B1B;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    #clearBtn.holding { background-size: 100% 100%; transition: background-size 5s linear; }
+    #controls #resetBtn { border: 0.0625rem solid #FAF6EE; background: transparent; color: #FAF6EE; }
+    #canvas { display: flex; justify-content: center; padding: 1.5rem; }
+    #canvas svg { max-width: 100%; height: auto; box-shadow: 0 0.5rem 1.75rem rgba(0,0,0,0.12); }
+    #ruler { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+    @media (max-width: 45rem) {
+      #canvas { padding: 0.5rem; }
+      #make > summary, #makeBody { padding-left: 1rem; padding-right: 1rem; }
+      #nowBtn { top: auto; bottom: 0.75rem; left: 0.75rem; transform: none; writing-mode: horizontal-tb; padding: 0.75rem 1rem; border-radius: 0.5rem; }
+    }
+    @media print { #make, #settings, #nowBtn, #ruler { display: none; } }
+  </style>
+</head>
+<body>
+  <p id="problem" role="alert" hidden></p>
+  <details id="make" open hidden>
+    <summary>Make your own</summary>
+    <div id="makeBody">
+      <h1>Turn your meal into a timeline</h1>
+      <p>Braindump what you're cooking to an AI on your laptop. It asks you questions, works out the timings and builds you a page like the one below, with tick boxes and a marker showing what to do now.</p>
+      <p>You need an AI that can write files and run commands on your computer, such as Claude Code. An ordinary chat window can't do it.</p>
+      <h2>Give your AI this prompt</h2>
+      <p>Add your braindump at the end, as messy as you like, with links to recipes.</p>
+      <pre id="prompt"></pre>
+      <button id="copyPrompt" class="main">Copy prompt</button>
+      <p id="message" role="status"></p>
+      <p class="small">The prompt sends your AI to <a href="instructions.md">these instructions</a>. Your page runs on your own computer, and nothing about your meal is sent to this site.</p>
+      <p class="small">AI gets cooking times wrong sometimes. Check them against your recipes, and always check meat, poultry and fish are cooked through before you serve them.</p>
+    </div>
+  </details>
+  <details id="settings">
+    <summary>Settings</summary>
+    <div id="controls">
+      <label>Target time <input id="eatTime" type="time" /></label>
+      <label>Scale: <span id="scaleVal"></span> rem/min <input id="scale" type="range" min="0.05" max="3" step="0.05" /></label>
+      <label>Text size: <span id="textScaleVal"></span> <input id="textScale" type="range" min="0.5" max="3" step="0.1" /></label>
+      <label><input id="skipBlank" type="checkbox" /> Skip blank time</label>
+      <label><input id="hideDone" type="checkbox" /> Hide ticked items</label>
+      <label><input id="clock24" type="checkbox" /> 24-hour clock</label>
+      <button id="clearBtn">Hold 5 seconds to clear all ticks</button>
+      <button id="resetBtn">Reset options</button>
+    </div>
+  </details>
+  <button id="nowBtn">Go to now</button>
+  <div id="canvas"></div>
+  <svg id="ruler" aria-hidden="true"><text></text></svg>
+
+  <script type="module">
+    import { FONT_FAMILY, activeOffset, renderTimelineSVG } from "./render-svg.js";
+    import { buildPlan, readPlan } from "./plan.js";
+
+    const STORAGE_KEY = "meal-timeline-options";
+    const $ = (id) => document.getElementById(id);
+    const canvas = $("canvas");
+
+    // plan.json is the user's own meal, on their computer. The published page has none, so it
+    // shows the example and how to make your own.
+    const fetchText = (file) => fetch(file, { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+    let planText = await fetchText("./plan.json");
+    const ownPlan = planText !== null;
+    let plan = null; // stays as the last one that worked if an edit breaks plan.json
+    function readOwnPlan() {
+      try {
+        plan = readPlan(planText);
+        document.title = plan.title;
+        $("problem").hidden = true;
+      } catch (error) {
+        $("problem").textContent = error.message + (plan ? " Showing the last plan that worked." : "");
+        $("problem").hidden = false;
+        plan ??= buildPlan({ eatTime: "18:00", steps: [{ time: "17:00", text: "Fix the problem in plan.json. This page updates by itself." }] });
+      }
+    }
+    if (ownPlan) readOwnPlan();
+    else {
+      plan = readPlan(await fetchText("./example.json"));
+      $("make").hidden = false;
+      // The prompt points at wherever this page is published
+      const template = (await fetchText("./prompt.txt")) ?? "";
+      $("prompt").textContent = template.trim().replaceAll("{URL}", new URL("./", location.href).href);
+    }
+
+    // Only options changed in the settings are remembered
+    const defaults = {
+      remPerMinute: 0.8, textScale: 1, skipBlank: true, hideDone: false,
+      clock24: !new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12,
+    };
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch {}
+
+    // Width available for the page, in rem, inside the canvas padding
+    function availableRem() {
+      const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const { paddingLeft, paddingRight } = getComputedStyle(canvas);
+      return (canvas.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) / rootSize;
+    }
+
+    // Real width of a line of body text, in SVG units
+    const ruler = document.querySelector("#ruler text");
+    ruler.style.fontFamily = FONT_FAMILY;
+    const widths = new Map();
+    function measureText(line, size) {
+      const key = `${size}|${line}`;
+      if (!widths.has(key)) {
+        ruler.setAttribute("font-size", size);
+        ruler.textContent = line;
+        widths.set(key, ruler.getComputedTextLength());
+      }
+      return widths.get(key);
+    }
+
+    const nowMinutes = () => {
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    };
+
+    // Ids of the steps ticked off, kept apart from the options so a reset doesn't lose them
+    const DONE_KEY = "meal-timeline-done";
+    let done = new Set();
+    try {
+      done = new Set(JSON.parse(localStorage.getItem(DONE_KEY)) || []);
+    } catch {}
+    function saveDone() {
+      try {
+        localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+      } catch {}
+      draw();
+    }
+    // Ticked steps stay on show for a few seconds, so a mistake can be unticked
+    const HIDE_DELAY = 5000;
+    const tickedAt = new Map(); // ticks made since the page loaded
+    const hiddenIds = () => [...done].filter((id) => performance.now() - (tickedAt.get(id) ?? -Infinity) >= HIDE_DELAY);
+    function toggleDone(id) {
+      if (!done.delete(id)) {
+        done.add(id);
+        tickedAt.set(id, performance.now());
+        setTimeout(hideTicked, HIDE_DELAY + 20);
+      }
+      saveDone();
+    }
+    // Hide what is due to go, keeping the rest of the screen where it was
+    function hideTicked() {
+      if (!view.hideDone) return;
+      const gone = new Set(hiddenIds());
+      const keep = [...canvas.querySelectorAll(".check")].find(
+        (c) => !gone.has(c.dataset.step) && c.getBoundingClientRect().top >= 0
+      );
+      const before = keep?.getBoundingClientRect().top;
+      render();
+      const after = keep && canvas.querySelector(`[data-step="${CSS.escape(keep.dataset.step)}"]`);
+      if (after && before < innerHeight) scrollBy(0, after.getBoundingClientRect().top - before);
+    }
+
+    let shownOffset = null;
+    let shownMinute = null;
+    let view = null; // everything the drawing needs except the time
+    function render() {
+      const data = { ...defaults, ...plan, ...saved, pageWidth: availableRem(), measureText };
+      data.hidden = data.hideDone ? hiddenIds() : [];
+
+      $("eatTime").value = data.eatTime;
+      $("scale").value = data.remPerMinute;
+      $("scaleVal").textContent = data.remPerMinute.toFixed(2);
+      $("textScale").value = data.textScale;
+      $("textScaleVal").textContent = `${data.textScale}x`;
+      $("skipBlank").checked = data.skipBlank;
+      $("hideDone").checked = data.hideDone;
+      $("clock24").checked = data.clock24;
+
+      if (!slidingText) scaleControls(data.textScale);
+
+      view = data;
+      draw();
+    }
+
+    // Size the controls to match the text, but never so big that they swamp a narrow screen
+    let slidingText = false;
+    function scaleControls(textScale) {
+      document.documentElement.style.setProperty("--ui", Math.min(textScale, Math.max(1, innerWidth / 320)));
+    }
+
+    // Redraw for the current time, leaving the settings alone
+    function draw() {
+      const now = nowMinutes();
+      shownOffset = activeOffset(view, now);
+      shownMinute = Math.floor(now);
+      const focused = document.activeElement?.dataset?.step;
+      canvas.innerHTML = renderTimelineSVG({ ...view, nowMinutes: now, done: [...done] });
+      // Redrawing replaces the checkboxes, so put keyboard focus back
+      if (focused) canvas.querySelector(`[data-step="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+    }
+
+    function setOption(key, value) {
+      saved[key] = value;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch {}
+      render();
+    }
+
+    $("eatTime").addEventListener("input", (e) => e.target.value && setOption("eatTime", e.target.value));
+    $("scale").addEventListener("input", (e) => setOption("remPerMinute", Number(e.target.value)));
+    // The controls resize when the slider is let go, so it doesn't move under the finger
+    $("textScale").addEventListener("input", (e) => {
+      slidingText = true;
+      setOption("textScale", Number(e.target.value));
+    });
+    $("textScale").addEventListener("change", () => {
+      slidingText = false;
+      render();
+    });
+    $("skipBlank").addEventListener("input", (e) => setOption("skipBlank", e.target.checked));
+    $("hideDone").addEventListener("input", (e) => setOption("hideDone", e.target.checked));
+    $("clock24").addEventListener("input", (e) => setOption("clock24", e.target.checked));
+    $("resetBtn").addEventListener("click", () => {
+      saved = {};
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      render();
+    });
+    canvas.addEventListener("click", (e) => {
+      const check = e.target.closest(".check");
+      if (check) toggleDone(check.dataset.step);
+    });
+    canvas.addEventListener("keydown", (e) => {
+      const check = e.target.closest(".check");
+      if (!check || (e.key !== " " && e.key !== "Enter")) return;
+      e.preventDefault();
+      toggleDone(check.dataset.step);
+    });
+    // Clearing can't be undone, so the button has to be held down (same time as the CSS fill)
+    const CLEAR_HOLD = 5000;
+    let holdTimer = null;
+    function startHold() {
+      if (holdTimer) return;
+      $("clearBtn").classList.add("holding");
+      holdTimer = setTimeout(() => {
+        cancelHold();
+        done.clear();
+        saveDone();
+        render(); // bring back any hidden steps
+      }, CLEAR_HOLD);
+    }
+    function cancelHold() {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      $("clearBtn").classList.remove("holding");
+    }
+    $("clearBtn").addEventListener("pointerdown", (e) => e.button === 0 && startHold());
+    for (const type of ["pointerup", "pointerleave", "pointercancel", "keyup", "blur"]) {
+      $("clearBtn").addEventListener(type, cancelHold);
+    }
+    $("clearBtn").addEventListener("keydown", (e) => {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat) startHold();
+    });
+    $("clearBtn").addEventListener("contextmenu", (e) => e.preventDefault()); // long press on a phone
+    $("settings").addEventListener("toggle", cancelHold);
+    $("nowBtn").addEventListener("click", () => {
+      // Outside the timeline's hours there is no dot, so go to the highlighted step, or the first if that is hidden
+      const target = $("now") ?? canvas.querySelector(".card.active") ?? canvas.querySelector(".card");
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    window.addEventListener("resize", render);
+
+    $("copyPrompt").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("prompt").textContent + "\n");
+        $("message").textContent = "Copied.";
+      } catch {
+        $("message").textContent = "Your browser wouldn't let me copy. Select the text above instead.";
+      }
+    });
+
+    // Pick up edits to the plan while cooking
+    async function checkPlan() {
+      const latest = await fetchText("./plan.json");
+      if (latest === null || latest === planText) return;
+      planText = latest;
+      const eatTime = plan.eatTime;
+      readOwnPlan();
+      if (plan.eatTime !== eatTime && saved.eatTime) {
+        delete saved.eatTime; // the plan's new time replaces one set by hand
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } catch {}
+      }
+      render();
+    }
+    if (ownPlan) setInterval(checkPlan, 3000);
+
+    render();
+
+    // Move the current-time dot
+    setInterval(draw, 15000);
+    // Move the highlight and the time label on as soon as they change
+    setInterval(() => {
+      const now = nowMinutes();
+      if (Math.floor(now) !== shownMinute || activeOffset(view, now) !== shownOffset) draw();
+    }, 1000);
+    // Browsers slow timers down in hidden tabs, so catch up on return
+    document.addEventListener("visibilitychange", () => document.hidden || draw());
+  </script>
+</body>
+</html>
