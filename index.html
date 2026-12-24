@@ -10,12 +10,17 @@
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; background: #EFECE6; color: #222; }
     /* --ui follows the text size, so the controls grow and shrink with the timeline */
-    #settings, #nowBtn { zoom: var(--ui, 1); }
+    #bar, #settings, #nowBtn { zoom: var(--ui, 1); }
+    #bar { position: relative; z-index: 11; display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 1rem; background: #1B4332; }
+    #bar button {
+      width: min(10rem, 50% - 0.375rem); padding: 0.625rem 0.25rem; border: 0.0625rem solid #FAF6EE; border-radius: 0.375rem;
+      background: transparent; color: #FAF6EE; font: 700 0.875rem/1.2 system-ui, sans-serif; cursor: pointer;
+    }
+    #bar button[aria-expanded="true"] { background: #FAF6EE; color: #1B4332; }
     #problem { margin: 0; padding: 0.75rem 1.5rem; background: #9B2226; color: #FFFFFF; font-weight: 700; }
     #make { background: #FAF6EE; border-bottom: 0.0625rem solid #D8CEBC; }
-    #make[open]:not([hidden]) ~ #nowBtn { display: none; } /* it would cover the instructions */
-    #make > summary { padding: 0.75rem 1.5rem; font-weight: 700; cursor: pointer; }
-    #makeBody { max-width: 46rem; padding: 0 1.5rem 1.5rem; line-height: 1.5; }
+    #make:not([hidden]) ~ #nowBtn { display: none; } /* it would cover the instructions */
+    #makeBody { max-width: 46rem; padding: 1rem 1.5rem 1.5rem; line-height: 1.5; }
     #makeBody h1 { margin: 0.5rem 0; font: 700 1.75rem/1.2 Georgia, "Times New Roman", serif; color: #1B4332; }
     #makeBody h2 { margin: 1.5rem 0 0.25rem; font-size: 1.0625rem; color: #1B4332; }
     #makeBody p { margin: 0.25rem 0 0.75rem; }
@@ -34,7 +39,6 @@
       cursor: pointer; box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.25);
     }
     #settings { position: relative; z-index: 11; background: #1B4332; color: #FAF6EE; } /* in front of Go to now */
-    #settings summary { padding: 0.75rem 1.5rem; font-weight: 700; cursor: pointer; }
     #controls {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
       gap: 1.125rem 2rem; align-items: center; padding: 0.375rem 1.5rem 1.25rem;
@@ -55,16 +59,31 @@
     #ruler { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
     @media (max-width: 45rem) {
       #canvas { padding: 0.5rem; }
-      #make > summary, #makeBody { padding-left: 1rem; padding-right: 1rem; }
+      #makeBody { padding-left: 1rem; padding-right: 1rem; }
       #nowBtn { top: auto; bottom: 0.75rem; left: 0.75rem; transform: none; writing-mode: horizontal-tb; padding: 0.75rem 1rem; border-radius: 0.5rem; }
     }
-    @media print { #make, #settings, #nowBtn, #ruler { display: none; } }
+    @media print { #bar, #make, #settings, #nowBtn, #ruler { display: none; } }
   </style>
 </head>
 <body>
   <p id="problem" role="alert" hidden></p>
-  <details id="make" open hidden>
-    <summary>Make your own</summary>
+  <nav id="bar">
+    <button id="settingsBtn" aria-controls="settings" aria-expanded="false">Settings</button>
+    <button id="makeBtn" aria-controls="make" aria-expanded="false" hidden>Make your own</button>
+  </nav>
+  <section id="settings" aria-label="Settings" hidden>
+    <div id="controls">
+      <label>Target time <input id="eatTime" type="time" /></label>
+      <label>Scale: <span id="scaleVal"></span> rem/min <input id="scale" type="range" min="0.05" max="3" step="0.05" /></label>
+      <label>Text size: <span id="textScaleVal"></span> <input id="textScale" type="range" min="0.5" max="3" step="0.1" /></label>
+      <label><input id="skipBlank" type="checkbox" /> Skip blank time</label>
+      <label><input id="hideDone" type="checkbox" /> Hide ticked items</label>
+      <label><input id="clock24" type="checkbox" /> 24-hour clock</label>
+      <button id="clearBtn">Hold 5 seconds to clear all ticks</button>
+      <button id="resetBtn">Reset options</button>
+    </div>
+  </section>
+  <section id="make" aria-label="Make your own" hidden>
     <div id="makeBody">
       <h1>Turn your meal into a timeline</h1>
       <p>An AI on your laptop asks what you're cooking, when you're eating and what's in your kitchen. It works out the timings and builds you a page like the one below, with tick boxes and a marker showing what to do now.</p>
@@ -78,20 +97,7 @@
       <p class="small">The prompt sends your AI to <a href="instructions.md">these instructions</a>. Your page runs on your own computer, and nothing about your meal is sent to this site.</p>
       <p class="small">AI gets cooking times wrong sometimes. Check them against your recipes, and always check meat, poultry and fish are cooked through before you serve them.</p>
     </div>
-  </details>
-  <details id="settings">
-    <summary>Settings</summary>
-    <div id="controls">
-      <label>Target time <input id="eatTime" type="time" /></label>
-      <label>Scale: <span id="scaleVal"></span> rem/min <input id="scale" type="range" min="0.05" max="3" step="0.05" /></label>
-      <label>Text size: <span id="textScaleVal"></span> <input id="textScale" type="range" min="0.5" max="3" step="0.1" /></label>
-      <label><input id="skipBlank" type="checkbox" /> Skip blank time</label>
-      <label><input id="hideDone" type="checkbox" /> Hide ticked items</label>
-      <label><input id="clock24" type="checkbox" /> 24-hour clock</label>
-      <button id="clearBtn">Hold 5 seconds to clear all ticks</button>
-      <button id="resetBtn">Reset options</button>
-    </div>
-  </details>
+  </section>
   <button id="nowBtn">Go to now</button>
   <div id="canvas"></div>
   <svg id="ruler" aria-hidden="true"><text></text></svg>
@@ -103,6 +109,17 @@
     const STORAGE_KEY = "meal-timeline-options";
     const $ = (id) => document.getElementById(id);
     const canvas = $("canvas");
+
+    // The two buttons at the top each open a panel, one at a time. Null closes both.
+    function showPanel(name) {
+      for (const id of ["settings", "make"]) {
+        $(id).hidden = id !== name;
+        $(`${id}Btn`).setAttribute("aria-expanded", id === name);
+      }
+    }
+    for (const id of ["settings", "make"]) {
+      $(`${id}Btn`).addEventListener("click", () => showPanel($(id).hidden ? id : null));
+    }
 
     // plan.json is the user's own meal, on their computer. The published page has none, so it
     // shows the example and how to make your own.
@@ -124,7 +141,8 @@
     if (ownPlan) readOwnPlan();
     else {
       plan = readPlan(await fetchText("./example.json"));
-      $("make").hidden = false;
+      $("makeBtn").hidden = false;
+      showPanel("make");
       // The prompt points at wherever this page is published
       const template = (await fetchText("./prompt.txt")) ?? "";
       $("prompt").textContent = template.trim().replaceAll("{URL}", new URL("./", location.href).href);
@@ -306,7 +324,6 @@
       if ((e.key === " " || e.key === "Enter") && !e.repeat) startHold();
     });
     $("clearBtn").addEventListener("contextmenu", (e) => e.preventDefault()); // long press on a phone
-    $("settings").addEventListener("toggle", cancelHold);
     $("nowBtn").addEventListener("click", () => {
       // Outside the timeline's hours there is no dot, so go to the highlighted step, or the first if that is hidden
       const target = $("now") ?? canvas.querySelector(".card.active") ?? canvas.querySelector(".card");
