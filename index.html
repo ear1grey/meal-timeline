@@ -24,8 +24,9 @@
     #bar button[aria-expanded="true"]::after { content: ""; position: absolute; top: calc(100% - 0.125rem); left: 0; width: 100%; height: 0.8125rem; background: inherit; }
     #problem { margin: 0; padding: 0.75rem 1.5rem; background: #9B2226; color: #FFFFFF; font-weight: 700; }
     #make:not([hidden]) ~ #nowBtn { display: none; } /* it would cover the instructions */
-    #makeBody { max-width: 46rem; padding: 1rem 1.5rem 1.5rem; line-height: 1.5; }
-    #makeBody h1 { margin: 0.5rem 0; font: 700 1.75rem/1.2 Georgia, "Times New Roman", serif; }
+    #makeBody { columns: 3 24rem; column-gap: 3rem; padding: 1rem 1.5rem 1.5rem; line-height: 1.5; } /* up to 3 columns, fewer if they would be narrower than 24rem */
+    #makeBody p, #promptBox { break-inside: avoid; }
+    #makeBody h1 { margin: 0 0 0.5rem; font: 700 1.75rem/1.2 Georgia, "Times New Roman", serif; }
     #makeBody h2 { margin: 1.5rem 0 0.25rem; font-size: 1.0625rem; }
     #makeBody p { margin: 0.25rem 0 0.75rem; }
     #makeBody button {
@@ -93,11 +94,13 @@
       <p>An AI on your laptop asks what you're cooking, when you're eating and what's in your kitchen. It works out the timings and builds you a page like the one below, with tick boxes and a marker showing what to do now.</p>
       <p>Choose your pace. We made this so we could cook a big dinner without rushing, with the prep spread out and time to sit down. If you'd rather start late and get it all done fast, ask for that instead.</p>
       <p>You need an AI that can write files and run commands on your computer, such as Claude Code. An ordinary chat window can't do it.</p>
-      <h2>Give your AI this prompt</h2>
-      <p>It starts by asking you questions. Have any recipes handy, as links, photos or text. It can help with dishes you don't have a recipe for.</p>
-      <pre id="prompt"></pre>
-      <button id="copyPrompt">Copy prompt</button>
-      <p id="message" role="status"></p>
+      <div id="promptBox">
+        <h2>Give your AI this prompt</h2>
+        <p>It starts by asking you questions. Have any recipes handy, as links, photos or text. It can help with dishes you don't have a recipe for.</p>
+        <pre id="prompt"></pre>
+        <button id="copyPrompt">Copy prompt</button>
+        <p id="message" role="status"></p>
+      </div>
       <p class="small">The prompt sends your AI to <a href="instructions.md">these instructions</a>. Your page runs on your own computer, and nothing about your meal is sent to this site.</p>
       <p class="small">AI gets cooking times wrong sometimes. Check them against your recipes, and always check meat, poultry and fish are cooked through before you serve them.</p>
     </div>
