@@ -7,4 +7,4 @@ Braindump a meal to the AI on your laptop and get a timeline to cook by. Open th
 - `instructions.md`: what that prompt sends the AI to. Its JSON format must match `plan.js`.
 - `plan.js`: checks a plan and turns it into drawing data. Its text is untrusted, so colours come only from its palette.
 - `render-svg.js`: draws the timeline. Escapes all text.
-- `example.json`: a made-up meal. Don't publish a `plan.json`.
+- `example.json`: a real Christmas dinner, planned with this. Don't publish a `plan.json`.
