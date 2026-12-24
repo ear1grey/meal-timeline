@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Meal Timeline: plan a big meal, step by step</title>
-  <meta name="description" content="The AI on your laptop asks what you're cooking, then builds a timeline that tells you what to do next." />
+  <meta name="description" content="Your AI asks what you're cooking and plans it. Paste the plan here for a timeline that tells you what to do next." />
   <meta property="og:title" content="Meal Timeline" />
-  <meta property="og:description" content="The AI on your laptop asks what you're cooking, then builds a timeline that tells you what to do next." />
+  <meta property="og:description" content="Your AI asks what you're cooking and plans it. Paste the plan here for a timeline that tells you what to do next." />
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; background: #EFECE6; color: #222; }
     /* --ui follows the text size, so the controls grow and shrink with the timeline */
@@ -22,10 +22,9 @@
     /* An open button joins on to its panel, like a tab */
     #bar button[aria-expanded="true"] { border-radius: 0.375rem 0.375rem 0 0; }
     #bar button[aria-expanded="true"]::after { content: ""; position: absolute; top: calc(100% - 0.125rem); left: 0; width: 100%; height: 0.8125rem; background: inherit; }
-    #problem { margin: 0; padding: 0.75rem 1.5rem; background: #9B2226; color: #FFFFFF; font-weight: 700; }
     #make:not([hidden]) ~ #nowBtn { display: none; } /* it would cover the instructions */
     #makeBody { columns: 3 24rem; column-gap: 3rem; padding: 1rem 1.5rem 1.5rem; line-height: 1.5; } /* up to 3 columns, fewer if they would be narrower than 24rem */
-    #makeBody p, #promptBox { break-inside: avoid; }
+    #makeBody p, .box { break-inside: avoid; }
     #makeBody h1 { margin: 0 0 0.5rem; font: 700 1.75rem/1.2 Georgia, "Times New Roman", serif; }
     #makeBody h2 { margin: 1.5rem 0 0.25rem; font-size: 1.0625rem; }
     #makeBody p { margin: 0.25rem 0 0.75rem; }
@@ -34,8 +33,10 @@
       background: #FAF6EE; color: #9B2226; font: 700 1rem/1 system-ui, sans-serif; cursor: pointer;
     }
     #makeBody a { color: inherit; }
-    #prompt { padding: 1rem; border-radius: 0.375rem; background: #FFFFFF; color: #222; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-    #message { min-height: 1.5rem; }
+    #prompt, #answer { box-sizing: border-box; width: 100%; height: 11rem; overflow: auto; }
+    #answer { display: block; margin: 0 0 0.75rem; border: none; font-family: ui-monospace, monospace; resize: vertical; }
+    #prompt, #answer { padding: 1rem; border-radius: 0.375rem; background: #FFFFFF; color: #222; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #makeBody [role="status"] { min-height: 1.5rem; font-weight: 700; }
     #makeBody .small { font-size: 0.875rem; }
     #nowBtn {
       position: fixed; top: 50%; left: 0; z-index: 10; transform: translateY(-50%);
@@ -71,10 +72,9 @@
   </style>
 </head>
 <body>
-  <p id="problem" role="alert" hidden></p>
   <nav id="bar">
     <button id="settingsBtn" aria-controls="settings" aria-expanded="false">Settings</button>
-    <button id="makeBtn" aria-controls="make" aria-expanded="false" hidden>Make your own</button>
+    <button id="makeBtn" aria-controls="make" aria-expanded="false">Make your own</button>
   </nav>
   <section id="settings" aria-label="Settings" hidden>
     <div id="controls">
@@ -91,17 +91,24 @@
   <section id="make" aria-label="Make your own" hidden>
     <div id="makeBody">
       <h1>Turn your meal into a timeline</h1>
-      <p>An AI on your laptop asks what you're cooking, when you're eating and what's in your kitchen. It works out the timings and builds you a page like the one below, with tick boxes and a marker showing what to do now.</p>
-      <p>Choose your pace. We made this so we could cook a big dinner without rushing, with the prep spread out and time to sit down. If you'd rather start late and get it all done fast, ask for that instead.</p>
-      <p>You need an AI that can write files and run commands on your computer, such as Claude Code. An ordinary chat window can't do it.</p>
-      <div id="promptBox">
-        <h2>Give your AI this prompt</h2>
-        <p>It starts by asking you questions. Have any recipes handy, as links, photos or text. It can help with dishes you don't have a recipe for.</p>
-        <pre id="prompt"></pre>
+      <p>We just used this to plan our Christmas meal - it made the whole task very easy. If you're cooking a huge meal and want to share the load so everyone knows what needs to happen when - this can help!</p>
+      <p>What you'll need: any AI you can chat to, such as Gemini, Claude or ChatGPT, and your recipes if you have them. There's nothing to install.</p>
+      <div class="box">
+        <h2>1. Give your AI this prompt</h2>
+        <p>Paste it into a new chat. The AI asks what you're cooking, when you're eating and what's in your kitchen, then works out the timings with you.</p>
+        <pre id="prompt" tabindex="0"></pre>
         <button id="copyPrompt">Copy prompt</button>
-        <p id="message" role="status"></p>
+        <p id="copyMessage" role="status"></p>
       </div>
-      <p class="small">The prompt sends your AI to <a href="instructions.md">these instructions</a>. Your page runs on your own computer, and nothing about your meal is sent to this site.</p>
+      <div class="box">
+        <h2><label for="answer">2. Paste the plan it gives you</label></h2>
+        <p>Once you're happy with the plan, the AI gives you a block of code. Copy it and paste it here. If the plan changes later, paste the new one over it and your ticks stay.</p>
+        <textarea id="answer" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste your plan here"></textarea>
+        <button id="usePlan">Show my timeline</button>
+        <button id="exampleBtn" hidden>Back to the example</button>
+        <p id="planMessage" role="status"></p>
+      </div>
+      <p class="small">Your plan and ticks are kept in this browser on this device, and aren't sent to this site.</p>
       <p class="small">AI gets cooking times wrong sometimes. Check them against your recipes, and always check meat, poultry and fish are cooked through before you serve them.</p>
     </div>
   </section>
@@ -111,7 +118,7 @@
 
   <script type="module">
     import { FONT_FAMILY, activeOffset, renderTimelineSVG } from "./render-svg.js";
-    import { buildPlan, readPlan } from "./plan.js";
+    import { readPlan } from "./plan.js";
 
     const STORAGE_KEY = "meal-timeline-options";
     const $ = (id) => document.getElementById(id);
@@ -128,31 +135,33 @@
       $(`${id}Btn`).addEventListener("click", () => showPanel($(id).hidden ? id : null));
     }
 
-    // plan.json is the user's own meal, on their computer. The published page has none, so it
+    // Someone's own plan is the text they pasted, kept in this browser. Without one, the page
     // shows the example and how to make your own.
-    const fetchText = (file) => fetch(file, { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-    let planText = await fetchText("./plan.json");
-    const ownPlan = planText !== null;
-    let plan = null; // stays as the last one that worked if an edit breaks plan.json
-    function readOwnPlan() {
-      try {
-        plan = readPlan(planText);
-        document.title = plan.title;
-        $("problem").hidden = true;
-      } catch (error) {
-        $("problem").textContent = error.message + (plan ? " Showing the last plan that worked." : "");
-        $("problem").hidden = false;
-        plan ??= buildPlan({ eatTime: "18:00", steps: [{ time: "17:00", text: "Fix the problem in plan.json. This page updates by itself." }] });
-      }
+    const PLAN_KEY = "meal-timeline-plan";
+    const fetchText = (file) => fetch(file, { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+    const [exampleText, promptText] = await Promise.all([fetchText("./example.json"), fetchText("./instructions.md")]);
+    $("prompt").textContent = promptText.trim();
+    const pageTitle = document.title;
+    let ownPlan = false;
+    let plan = null;
+    function usePlan(newPlan, own) {
+      plan = newPlan;
+      ownPlan = own;
+      document.title = own ? plan.title : pageTitle;
+      $("exampleBtn").hidden = !own;
     }
-    if (ownPlan) readOwnPlan();
-    else {
-      plan = readPlan(await fetchText("./example.json"));
-      $("makeBtn").hidden = false;
+    try {
+      const text = localStorage.getItem(PLAN_KEY);
+      if (text) {
+        $("answer").value = text;
+        usePlan(readPlan(text), true);
+      }
+    } catch (error) {
+      $("planMessage").textContent = error.message;
+    }
+    if (!plan) {
+      usePlan(readPlan(exampleText), false);
       showPanel("make");
-      // The prompt points at wherever this page is published
-      const template = (await fetchText("./prompt.txt")) ?? "";
-      $("prompt").textContent = template.trim().replaceAll("{URL}", new URL("./", location.href).href);
     }
 
     // Only options changed in the settings are remembered
@@ -190,15 +199,20 @@
       return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
     };
 
-    // Ids of the steps ticked off, kept apart from the options so a reset doesn't lose them
-    const DONE_KEY = "meal-timeline-done";
-    let done = new Set();
-    try {
-      done = new Set(JSON.parse(localStorage.getItem(DONE_KEY)) || []);
-    } catch {}
+    // Ids of the steps ticked off, kept apart from the options so a reset doesn't lose them.
+    // The example has its own, so trying it out doesn't tick anything in a real plan.
+    const doneKey = () => (ownPlan ? "meal-timeline-own-done" : "meal-timeline-done");
+    let done;
+    function loadDone() {
+      done = new Set();
+      try {
+        done = new Set(JSON.parse(localStorage.getItem(doneKey())) || []);
+      } catch {}
+    }
+    loadDone();
     function saveDone() {
       try {
-        localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+        localStorage.setItem(doneKey(), JSON.stringify([...done]));
       } catch {}
       draw();
     }
@@ -341,28 +355,64 @@
     $("copyPrompt").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText($("prompt").textContent + "\n");
-        $("message").textContent = "Copied.";
+        $("copyMessage").textContent = "Copied. Now paste it into a chat with your AI.";
       } catch {
-        $("message").textContent = "Your browser wouldn't let me copy. Select the text above instead.";
+        $("copyMessage").textContent = "Your browser wouldn't let me copy. Select the text above instead.";
       }
     });
 
-    // Pick up edits to the plan while cooking
-    async function checkPlan() {
-      const latest = await fetchText("./plan.json");
-      if (latest === null || latest === planText) return;
-      planText = latest;
-      const eatTime = plan.eatTime;
-      readOwnPlan();
-      if (plan.eatTime !== eatTime && saved.eatTime) {
-        delete saved.eatTime; // the plan's new time replaces one set by hand
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        } catch {}
-      }
-      render();
+    // Switch between a pasted plan and the example. Each has its own ticks.
+    function switchPlan(newPlan, own) {
+      usePlan(newPlan, own);
+      loadDone();
+      delete saved.eatTime; // a time set by hand belonged to the last plan
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch {}
     }
-    if (ownPlan) setInterval(checkPlan, 3000);
+    $("usePlan").addEventListener("click", () => {
+      const text = $("answer").value;
+      $("planMessage").textContent = "";
+      // Easily done, as the prompt is still on the clipboard
+      if (promptText && text.trim().startsWith(promptText.trim().slice(0, 80))) {
+        $("planMessage").textContent = "That's the prompt. Give it to your AI, then paste the plan it gives you here.";
+        return;
+      }
+      let newPlan;
+      try {
+        newPlan = readPlan(text);
+      } catch (error) {
+        $("planMessage").textContent = error.message;
+        return;
+      }
+      switchPlan(newPlan, true);
+      // Drop ticks for steps that have gone, and EAT! in case this is a new meal
+      const ids = new Set(plan.steps.filter((step) => !step.highlight).map((step) => step.id));
+      done = new Set([...done].filter((id) => ids.has(id)));
+      let kept = true;
+      try {
+        localStorage.setItem(PLAN_KEY, text);
+      } catch {
+        kept = false;
+      }
+      showPanel(null);
+      render();
+      saveDone();
+      scrollTo(0, 0);
+      if (!kept) {
+        showPanel("make");
+        $("planMessage").textContent = "Your timeline is below, but this browser won't save it, so keep this page open.";
+      }
+    });
+    // The pasted text stays in the box, so it can be put straight back
+    $("exampleBtn").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(PLAN_KEY);
+      } catch {}
+      switchPlan(readPlan(exampleText), false);
+      $("planMessage").textContent = "Showing the example. Your plan is still in the box until you leave this page.";
+      render();
+    });
 
     render();
 

@@ -1,3 +1,0 @@
-Help me cook a big meal by building me a timeline I can follow on my laptop.
-
-Read {URL}instructions.md and follow it. Start by asking me questions, a few at a time, about what I'm cooking, when we're eating, my kitchen and any recipes I'm using. Once we've agreed a plan, build the page and open it for me.

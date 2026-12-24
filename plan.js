@@ -1,4 +1,4 @@
-// Turns plan.json (the format described in instructions.md) into the data render-svg.js draws.
+// Turns a pasted plan (the format described in instructions.md) into the data render-svg.js draws.
 // Its text is untrusted: colours come from the palette here, and the renderer escapes all text.
 
 const PALETTE = [
@@ -29,20 +29,31 @@ function parseTime(value) {
   return h < 24 && mins < 60 ? h * 60 + mins : null;
 }
 
-export function readPlan(json) {
+// Finds the plan in whatever was pasted, which may be the AI's whole reply
+export function readPlan(text) {
+  const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+  if (!text.includes("{") || !json) {
+    throw new Error("I can't find a plan in that. Copy the whole block of code your AI gave you, from the first { to the last }.");
+  }
+  try {
+    return buildPlan(JSON.parse(json));
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+  }
+  // Chat apps can curl the quotes, and AIs sometimes leave a comma at the end of a list
   let plan;
   try {
-    plan = JSON.parse(json);
+    plan = JSON.parse(json.replace(/[\u201C\u201D]/g, '"').replace(/\u00A0/g, " ").replace(/,(\s*[}\]])/g, "$1"));
   } catch (error) {
-    throw new Error(`plan.json isn't valid JSON: ${error.message}`);
+    throw new Error(`I can't read that plan. Check you copied all of it, or give your AI this message and ask for the whole plan again: ${error.message}`);
   }
   return buildPlan(plan);
 }
 
 export function buildPlan(plan) {
   const eat = parseTime(plan?.eatTime);
-  if (eat === null) throw new Error('plan.json needs an "eatTime" such as "18:00".');
-  if (!Array.isArray(plan.steps) || !plan.steps.length) throw new Error("plan.json has no steps.");
+  if (eat === null) throw new Error('The plan needs an "eatTime" such as "18:00". Ask your AI to add it.');
+  if (!Array.isArray(plan.steps) || !plan.steps.length) throw new Error("The plan has no steps. Ask your AI for the whole plan again.");
   if (plan.steps.length > MAX_STEPS) throw new Error(`That's ${plan.steps.length} steps. The most this page can show is ${MAX_STEPS}.`);
 
   // Minutes from eating. A time long after eating must mean earlier that day, or the day before.
@@ -87,7 +98,7 @@ export function buildPlan(plan) {
     if (offsetMin === 0 && /^(eat|sit down)\b.{0,20}$/i.test(text)) return; // added below
     steps.push({ id: stepId(text), offsetMin, category: trackKey(step.track), text });
   });
-  if (!steps.length) throw new Error("plan.json has no cooking steps.");
+  if (!steps.length) throw new Error("The plan has no cooking steps. Ask your AI for the whole plan again.");
   steps.push({ id: "eat!", offsetMin: 0, highlight: true, text: "EAT!" });
 
   const phases = (Array.isArray(plan.bars) ? plan.bars : []).flatMap((bar) => {
